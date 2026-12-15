@@ -66,13 +66,12 @@ void handleSerialCommand() {
 
                 if (cmd >= 1 && cmd <= 11) {
                     motionManager.perform(static_cast<MOVE>(cmd));
-                    LOGF("Comando eseguito: %d", cmd);
-                if (cmd == 0) {
+                    LOGF("Comando eseguito: %d \n", cmd);
+                } else if (cmd == 0) {
                     motionManager.forceStop();
-                    LOGF("Force stop eseguito");
-                }
+                    LOGF("Force stop eseguito \n");
                 } else {
-                    LOGF("Comando non valido: %s (usare 0-11)", buffer);
+                    LOGF("Comando non valido: %s (usare 0-11) \n", buffer);
                 }
             }
 
@@ -107,6 +106,6 @@ bool initEspNowReceiver() {
     }
 
     esp_now_register_recv_cb(onEspNowDataReceived);
-    LOGF("mac locale:: %s", WiFi.macAddress().c_str());
+    LOGF("mac locale:: %s \n", WiFi.macAddress().c_str());
     return true;
 }

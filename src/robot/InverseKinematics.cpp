@@ -15,8 +15,7 @@ bool InverseKinematics::calcIK(short& posUpper, short& posLower, float x, float 
     float targetX = mirror ? -x : x;
 
     float dx = R - L1;
-    float distSq = dx * dx + zRel * zRel;
-    float dist = sqrtf(distSq);
+    float dist = sqrtf(dx * dx + zRel * zRel);
 
     bool reachable = true;
 

@@ -60,8 +60,8 @@ void ServoManager::setTorque(uint8_t id, bool enabled) {
 }
 
 void ServoManager::setAllTorque(bool enabled) {
-    for (int i = 0; i < 8; i++) {
-        setTorque(i, enabled);
+    for (uint8_t id = 1; id <= MAX_SERVOS; id++) {
+        setTorque(id, enabled);
         delay(2);
     }
 }
@@ -71,8 +71,8 @@ void ServoManager::stopServo(uint8_t id) {
 }
 
 void ServoManager::stopAllServos() {
-    for (int i = 0; i < 8; i++) {
-        st.WritePosEx(i, st.ReadPos(i), 0, 0);
+    for (uint8_t id = 1; id <= MAX_SERVOS; id++) {
+        st.WritePosEx(id, st.ReadPos(id), 0, 0);
         delay(2);
     }
 }
@@ -87,8 +87,6 @@ void ServoManager::moveServos(const uint8_t ids[], size_t count, short positions
         accs[i] = static_cast<uint8_t>(acc);
     }
 
-    // SyncWritePosEx accetta u8 ID[] non-const per pigrizia della libreria, ma legge solo
-    // gli ID (SCS::syncWrite, SCS.cpp:142). const_cast evita una copia inutile su stack.
     st.SyncWritePosEx(const_cast<uint8_t*>(ids), static_cast<uint8_t>(count), positions, speeds, accs);
 }
 

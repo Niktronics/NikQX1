@@ -170,7 +170,6 @@ void MotionManager::perform(MOVE move, int speed, int acc) {
 
 void MotionManager::forceStop() {
     sm.stopAllServos();
-    sm.setAllTorque(false);
     currentMove = MOVE::NONE;
 }
 
