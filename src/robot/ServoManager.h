@@ -83,7 +83,7 @@ public:
     int readTorque(uint8_t id) { return st.readByte(id, SMS_STS_TORQUE_ENABLE); }
     int readTorque(ServoID servo) { return readTorque(static_cast<uint8_t>(servo)); }
 
-    bool isMoving(uint8_t id) { return st.ReadMove(id) != 0; }
+    bool isMoving(uint8_t id) { return st.ReadMove(id) > 0; }
     bool isMoving(ServoID servo) { return isMoving(static_cast<uint8_t>(servo)); }
 
 private:

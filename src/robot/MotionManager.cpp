@@ -149,6 +149,7 @@ bool MotionManager::isMoving() {
 }
 
 void MotionManager::perform(MOVE move, int speed, int acc) {
+    currentMove = MOVE::NONE;
     switch (move) {
             case MOVE::WAVE: performWave(speed, acc); break;
             case MOVE::OCTOPUS: performOctopus(speed, acc); break;
@@ -444,7 +445,7 @@ void MotionManager::performWalkingLoop() {
     moveLeg(LEG_D, RSTANCE_X_1, RSTANCE_Y_1, RSTANCE_Z_1, speed, acc, true);
 
     delay(5);
-    while (isMoving()) { }
+    while (isMoving()) { delay(2); }
 
     moveLeg(LEG_A, FSWING_X_2, FSWING_Y_2, FSWING_Z_2, speed, acc, true);
     moveLeg(LEG_B, FSTANCE_X_2, FSTANCE_Y_2, FSTANCE_Z_2, speed, acc, true);
@@ -452,7 +453,7 @@ void MotionManager::performWalkingLoop() {
     moveLeg(LEG_D, RSTANCE_X_2, RSTANCE_Y_2, RSTANCE_Z_2, speed, acc, true);
 
     delay(5);
-    while (isMoving()) { }
+    while (isMoving()) { delay(2); }
 
     // L
     moveLeg(LEG_B, FSWING_X_1, FSWING_Y_1, FSWING_Z_1, speed, acc, true);
@@ -461,7 +462,7 @@ void MotionManager::performWalkingLoop() {
     moveLeg(LEG_C, RSTANCE_X_1, RSTANCE_Y_1, RSTANCE_Z_1, speed, acc, true);
 
     delay(5);
-    while (isMoving()) { }
+    while (isMoving()) { delay(2); }
 
     moveLeg(LEG_B, FSWING_X_2, FSWING_Y_2, FSWING_Z_2, speed, acc, true);
     moveLeg(LEG_A, FSTANCE_X_2, FSTANCE_Y_2, FSTANCE_Z_2, speed, acc, true);
@@ -469,7 +470,7 @@ void MotionManager::performWalkingLoop() {
     moveLeg(LEG_C, RSTANCE_X_2, RSTANCE_Y_2, RSTANCE_Z_2, speed, acc, true);
 
     delay(5);
-    while (isMoving()) { }
+    while (isMoving()) { delay(2); }
 
 }
 
@@ -512,7 +513,7 @@ void MotionManager::performRotationLoop() {
     moveLeg(LEG_D, SWING_X, SWING_Y, SWING_Z, speed, acc, true);
 
     delay(5);
-    while (isMoving()) { }
+    while (isMoving()) { delay(2); }
 
     moveLeg(LEG_C, STANDING_X, STANDING_Y, STANDING_Z, speed, acc, true);
     moveLeg(LEG_D, STANDING_X, STANDING_Y, STANDING_Z, speed, acc, true);
@@ -521,20 +522,20 @@ void MotionManager::performRotationLoop() {
     moveLeg(LEG_B, STANCE_X, SWING_Y, STANCE_Z, speed, acc, true);
 
     delay(5);
-    while (isMoving()) { }
+    while (isMoving()) { delay(2); }
 
     moveLeg(LEG_A, STANDING_X, SWING_Y, STANDING_Z, speed, acc, true);
     moveLeg(LEG_B, STANDING_X, SWING_Y, STANDING_Z, speed, acc, true);
 
 
     delay(5);
-    while (isMoving()) { }
+    while (isMoving()) { delay(2); }
 
     moveLeg(LEG_A, STANDING_X, STANDING_Y, STANDING_Z, speed, acc, true);
     moveLeg(LEG_B, STANDING_X, STANDING_Y, STANDING_Z, speed, acc, true);
 
     delay(5);
-    while (isMoving()) { }
+    while (isMoving()) { delay(2); }
 
 }
 
@@ -583,7 +584,7 @@ void MotionManager::performClimbingLoop() {
     moveLeg(LEG_D, RSTANCE_X_1, RSTANCE_Y_1, RSTANCE_Z_1, speed, acc, true);
 
     delay(5);
-    while (isMoving()) { }
+    while (isMoving()) { delay(2); }
 
     moveLeg(LEG_A, SWING_X_2, SWING_Y_2, SWING_Z_2, speed, acc, true);
     moveLeg(LEG_B, FSTANCE_X_2, FSTANCE_Y_2, FSTANCE_Z_2, speed, acc, true);
@@ -591,7 +592,7 @@ void MotionManager::performClimbingLoop() {
     moveLeg(LEG_D, RSTANCE_X_2, RSTANCE_Y_2, RSTANCE_Z_2, speed, acc, true);
 
     delay(5);
-    while (isMoving()) { }
+    while (isMoving()) { delay(2); }
 
     // L
     moveLeg(LEG_B, SWING_X_1, SWING_Y_1, SWING_Z_1, speed, acc, true);
@@ -600,7 +601,7 @@ void MotionManager::performClimbingLoop() {
     moveLeg(LEG_C, RSTANCE_X_1, RSTANCE_Y_1, RSTANCE_Z_1, speed, acc, true);
 
     delay(5);
-    while (isMoving()) { }
+    while (isMoving()) { delay(2); }
 
     moveLeg(LEG_B, SWING_X_2, SWING_Y_2, SWING_Z_2, speed, acc, true);
     moveLeg(LEG_A, FSTANCE_X_2, FSTANCE_Y_2, FSTANCE_Z_2, speed, acc, true);
@@ -608,7 +609,7 @@ void MotionManager::performClimbingLoop() {
     moveLeg(LEG_C, RSTANCE_X_2, RSTANCE_Y_2, RSTANCE_Z_2, speed, acc, true);
 
     delay(5);
-    while (isMoving()) { }
+    while (isMoving()) { delay(2); }
 
 }
 
