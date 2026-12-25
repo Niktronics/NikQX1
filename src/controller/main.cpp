@@ -1,8 +1,8 @@
 #include <Arduino.h>
 #include <esp_sleep.h>
-#include "Joystick.h"
-#include "DisplayManager.h"
-#include "EspNowManager.h"
+#include "joystick.h"
+#include "display_manager.h"
+#include "esp_now_manager.h"
 
 constexpr gpio_num_t JOYSTICK_BUTTON_GPIO = GPIO_NUM_32;
 constexpr uint32_t INACTIVITY_TIMEOUT = 60000;

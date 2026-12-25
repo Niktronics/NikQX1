@@ -1,4 +1,4 @@
-#include "InverseKinematics.h"
+#include "inverse_kinematics.h"
 #include <cmath>
 
 constexpr float L1 = 5.2f;

@@ -1,9 +1,9 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <esp_now.h>
-#include <ServoManager.h>
-#include <MotionManager.h>
-#include <Logger.h>
+#include <servo_manager.h>
+#include <motion_manager.h>
+#include <logger.h>
 
 ServoManager servoManager;
 MotionManager motionManager(servoManager);

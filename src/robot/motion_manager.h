@@ -1,21 +1,33 @@
 #pragma once
 #include <cstdint>
-#include <InverseKinematics.h>
-#include <ServoManager.h>
+#include <shared/commands.h>
+#include <inverse_kinematics.h>
+#include <servo_manager.h>
 #include <Arduino.h>
 
 class MotionManager {
-
-
     public:
         MotionManager(ServoManager& servoManager) : sm(servoManager) {}
 
         enum class LEG : uint8_t { FR, FL, RR, RL };
-        enum class MOVE : uint8_t { NONE, STANDING, LIE_DOWN, WAVE, OCTOPUS, PURRING, SWIMMING, PUSHUPS, WALKING_F, WALKING_B, ROTATION_CW, ROTATION_ACW, CLIMBING_F };
+        using MOVE = ::MOVE;
+
+        struct Point {
+            float x, y, z;
+            bool skip;
+        };
+
+        const Point SKIP = {0, 0, 0, true};
+        const Point standing = {-5.03f, 3.87f, -0.57f};
         MOVE currentMove = MOVE::NONE;
 
         void moveLeg(LEG leg, float x, float y, float z, int speed, int acc, bool useLegReference = false);
         void moveAllLegs(float x, float y, float z, int speed, int acc, bool useLegReference = false);
+        void moveLeg(LEG leg, Point point, int speed, int acc, bool useLegReference = false);
+        void moveAllLegs(Point point, int speed, int acc, bool useLegReference = false);
+
+        bool moveLegs(Point fr, Point fl, Point rr, Point rl, int speed, int acc, bool useLegReference = false);
+
         void perform(MOVE move, int speed = 0, int acc = 0);
 
         void forceStop();
@@ -38,7 +50,8 @@ class MotionManager {
     private:
         ServoManager& sm;
 
-        const float STANDING_X = -5.03, STANDING_Y = 3.87, STANDING_Z = -0.57;
+        MOVE walkingDirection = MOVE::NONE;
+        bool initialized = false;
 
         void toLegReference(LEG leg, float& x, float& y);
         void performStanding(int speed, int acc);
@@ -49,7 +62,7 @@ class MotionManager {
         void performSwimming(int speed, int acc);
         void performPushups(int speed, int acc);
         void performWalkingLoop();
+        void performWalkingLoop2();
         void performRotationLoop();
-        void performClimbingLoop();
 
 };

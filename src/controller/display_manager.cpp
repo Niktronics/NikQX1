@@ -1,10 +1,10 @@
-#include "DisplayManager.h"
+#include "display_manager.h"
 #include <Arduino.h>
-#include "images/STARRED_FACE_BITMAP.h"
-#include "images/PURRING_FACE_BITMAP.h"
-#include "images/TIRED_FACE_BITMAP.h"
-#include "images/SLEEPY_FACE_BITMAP.h"
-#include "images/STRONG_MUSCLES_BITMAP.h"
+#include "images/starred_face_bitmap.h"
+#include "images/purring_face_bitmap.h"
+#include "images/tired_face_bitmap.h"
+#include "images/sleepy_face_bitmap.h"
+#include "images/strong_muscles_bitmap.h"
 
 constexpr int SCREEN_WIDTH = 240;
 constexpr int SCREEN_HEIGHT = 135;
@@ -16,9 +16,19 @@ constexpr int MAX_COORDS = 3095;
 constexpr int JOYSTICK_X_CENTER = 2551;
 constexpr int JOYSTICK_Y_CENTER = 2518;
 constexpr int JOYSTICK_DEAD_ZONE = 600;
-constexpr uint8_t NO_COMMAND = 255;
 
-const String PERFORMANCES[] = {"Standing", "Lie Down", "Wave", "Octopus", "Purring", "Swimming", "Pushups"};
+constexpr struct {
+    const char* name;
+    MOVE command;
+} PERFORMANCES[] = {
+    {"Standing", MOVE::STANDING},
+    {"Lie Down", MOVE::LIE_DOWN},
+    {"Wave", MOVE::WAVE},
+    {"Octopus", MOVE::OCTOPUS},
+    {"Purring", MOVE::PURRING},
+    {"Swimming", MOVE::SWIMMING},
+    {"Pushups", MOVE::PUSHUPS}
+};
 constexpr unsigned int PERFORMANCES_COUNT = sizeof(PERFORMANCES) / sizeof(PERFORMANCES[0]);
 int selectedPerformance = 0;
 
@@ -62,12 +72,12 @@ void DisplayManager::loop() {
     }
 
     if (currentScreen == SCREEN::PERFORMANCE_SELECTION && pressed && !previousPressed && !menuOpenedByLongPress) {
-        pendingCommand = static_cast<uint8_t>(selectedPerformance + 1);
+        pendingCommand = PERFORMANCES[selectedPerformance].command;
 
     	switch (pendingCommand) {
-			case 7: drawFaceSprite(FACE::STRONG_MUSCLES); break;
-			case 2: drawFaceSprite(FACE::SLEEPY); break;
-			case 5: drawFaceSprite(FACE::PURRING); break;
+			case MOVE::PUSHUPS: drawFaceSprite(FACE::STRONG_MUSCLES); break;
+			case MOVE::LIE_DOWN: drawFaceSprite(FACE::SLEEPY); break;
+			case MOVE::PURRING: drawFaceSprite(FACE::PURRING); break;
 			default: drawFaceSprite(FACE::STARRED); break;
 		}
 
@@ -80,39 +90,29 @@ void DisplayManager::loop() {
 }
 
 uint8_t DisplayManager::getCommand() {
-
-	static uint8_t joystickCommand = 0;
-
-    if (pendingCommand != NO_COMMAND) {
-        uint8_t command = pendingCommand;
-        pendingCommand = NO_COMMAND;
-
-        return command;
+    static MOVE direction = MOVE::NONE;
+    if (pendingCommand != MOVE::NO_COMMAND) {
+        const MOVE move = pendingCommand;
+        pendingCommand = MOVE::NO_COMMAND;
+        direction = MOVE::NONE;
+        return static_cast<uint8_t>(move);
     }
 
-    if (currentScreen != SCREEN::FACE) return NO_COMMAND;
+    const int x = joystick.getX() - JOYSTICK_X_CENTER;
+    const int y = joystick.getY() - JOYSTICK_Y_CENTER;
+    const bool centered = abs(x) < JOYSTICK_DEAD_ZONE && abs(y) < JOYSTICK_DEAD_ZONE;
 
-	const int x = joystick.getX();
-	const int y = joystick.getY();
+    if (centered || currentScreen != SCREEN::FACE) {
+        if (direction == MOVE::NONE) return static_cast<uint8_t>(MOVE::NO_COMMAND);
+        direction = MOVE::NONE;
+        return static_cast<uint8_t>(MOVE::NONE);
+    }
 
-	const int xOffset = x - JOYSTICK_X_CENTER;
-	const int yOffset = y - JOYSTICK_Y_CENTER;
-
-	const int absXOffset = abs(xOffset);
-	const int absYOffset = abs(yOffset);
-
-	if (absXOffset < JOYSTICK_DEAD_ZONE && absYOffset < JOYSTICK_DEAD_ZONE) {
-		joystickCommand = 0;
-		return 0;
-	}
-
-	if (joystickCommand != 0) return joystickCommand;
-
-	if (absXOffset >= absYOffset) joystickCommand = xOffset > 0 ? 8 : 9;
-	else joystickCommand = yOffset > 0 ? 10 : 11;
-
-	return joystickCommand;
-
+    if (direction == MOVE::NONE) {
+        if (abs(x) >= abs(y)) direction = x > 0 ? MOVE::WALKING_F : MOVE::WALKING_B;
+        else direction = y > 0 ? MOVE::ROTATION_CW : MOVE::ROTATION_ACW;
+    }
+    return static_cast<uint8_t>(direction);
 }
 
 void DisplayManager::drawStartingSprite() {
@@ -161,7 +161,7 @@ void DisplayManager::drawPerfSelSprite() {
     sprite.setFreeFont(&FreeSansBold12pt7b);
     sprite.setTextColor(TFT_WHITE);
     sprite.setTextDatum(MC_DATUM);
-    sprite.drawString(PERFORMANCES[selectedPerformance], SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2);
+    sprite.drawString(PERFORMANCES[selectedPerformance].name, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2);
 
     uint16_t previousColor = selectedPerformance > 0 ? TFT_GREEN : TFT_DARKGREY;
     uint16_t nextColor = selectedPerformance < PERFORMANCES_COUNT - 1 ? TFT_GREEN : TFT_DARKGREY;

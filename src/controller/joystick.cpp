@@ -1,4 +1,4 @@
-#include "Joystick.h"
+#include "joystick.h"
 #include <Arduino.h>
 
 constexpr int JOYSTICK_X_PIN = 33;

@@ -1,7 +1,8 @@
 #pragma once
 
 #include <C:\Users\user\Documents\PlatformIO\Projects\NikQX1\.pio\libdeps\controller\TFT_eSPI\TFT_eSPI.h>
-#include "Joystick.h"
+#include "joystick.h"
+#include <shared/commands.h>
 
 class DisplayManager {
     public:
@@ -23,7 +24,7 @@ class DisplayManager {
 		};
 
 		SCREEN currentScreen = SCREEN::NONE;
-		uint8_t pendingCommand = 255;
+		MOVE pendingCommand = MOVE::NO_COMMAND;
 		bool menuOpenedByLongPress = false;
 		bool previousPressed = false;
 

@@ -1,7 +1,7 @@
-#include "EspNowManager.h"
+#include "esp_now_manager.h"
 #include <WiFi.h>
+#include <shared/commands.h>
 
-constexpr uint8_t NO_COMMAND = 255;
 constexpr uint32_t SEND_INTERVAL = 100;
 constexpr uint8_t BROADCAST_ADDRESS[ESP_NOW_ETH_ALEN] = { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
 
@@ -33,7 +33,9 @@ bool EspNowManager::init() {
 }
 
 void EspNowManager::sendCommand(uint8_t command) {
-    if (!initialized || command == NO_COMMAND || millis() - lastMessageTime < SEND_INTERVAL) return;
+    const MOVE move = static_cast<MOVE>(command);
+    if (!initialized || move == MOVE::NO_COMMAND) return;
+    if (move >= MOVE::WALKING_F && millis() - lastMessageTime < SEND_INTERVAL) return;
     esp_now_send(peerAddress, &command, sizeof(command));
     lastMessageTime = millis();
 }
