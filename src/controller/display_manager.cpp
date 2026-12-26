@@ -20,7 +20,9 @@ constexpr int JOYSTICK_DEAD_ZONE = 600;
 constexpr struct {
     const char* name;
     MOVE command;
-} PERFORMANCES[] = {
+}
+
+PERFORMANCES[] = {
     {"Standing", MOVE::STANDING},
     {"Lie Down", MOVE::LIE_DOWN},
     {"Wave", MOVE::WAVE},
@@ -29,6 +31,7 @@ constexpr struct {
     {"Swimming", MOVE::SWIMMING},
     {"Pushups", MOVE::PUSHUPS}
 };
+
 constexpr unsigned int PERFORMANCES_COUNT = sizeof(PERFORMANCES) / sizeof(PERFORMANCES[0]);
 int selectedPerformance = 0;
 
