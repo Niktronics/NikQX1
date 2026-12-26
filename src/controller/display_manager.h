@@ -20,7 +20,7 @@ class DisplayManager {
         };
 
 		enum class FACE {
-			STARRED, PURRING, TIRED, SLEEPY, STRONG_MUSCLES
+			STARRED, PURRING, TIRED, STRONG_MUSCLES
 		};
 
 		SCREEN currentScreen = SCREEN::NONE;
@@ -31,4 +31,7 @@ class DisplayManager {
 		void drawStartingSprite();
         void drawPerfSelSprite();
 		void drawFaceSprite(FACE face);
+		void drawEyes();
+		void drawEye(float centerX, float centerY, float height);
+		void drawZzz(uint32_t time);
 };

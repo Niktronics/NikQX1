@@ -181,8 +181,10 @@ bool MotionManager::isMoving() {
 void MotionManager::perform(MOVE move, int speed, int acc) {
     if (move == MOVE::NO_COMMAND) return;
     initialized = true;
+    fastWalking = move == MOVE::WALKING_F_FAST || move == MOVE::WALKING_B_FAST;
+    if (fastWalking) move = move == MOVE::WALKING_F_FAST ? MOVE::WALKING_F : MOVE::WALKING_B;
     if (move != walkingDirection) walkingDirection = MOVE::NONE;
-    const bool wasWalking = currentMove != MOVE::NONE; // solo camminata e rotazione restano attive
+    const bool wasWalking = currentMove != MOVE::NONE;
     currentMove = move;
     switch (move) {
         case MOVE::WAVE: performWave(speed, acc); break;

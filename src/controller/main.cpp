@@ -5,7 +5,7 @@
 #include "esp_now_manager.h"
 
 constexpr gpio_num_t JOYSTICK_BUTTON_GPIO = GPIO_NUM_32;
-constexpr uint32_t INACTIVITY_TIMEOUT = 60000;
+constexpr uint32_t INACTIVITY_TIMEOUT = 120000;
 constexpr int JOYSTICK_ACTIVITY_THRESHOLD = 90;
 
 Joystick joystick;
@@ -51,7 +51,7 @@ void loop() {
 
     Serial.println("x: " + String(joystick.getX()) + " y: " + String(joystick.getY()) + " pressed: " + String(joystick.isPressed()) + " longPressed: " + String(joystick.isLongPressed()) + " doubleClicked: " + String(joystick.isDoubleClicked()));
 
-    delay(20);
+    delay(5);
 }
 
 void enterDeepSleep() {

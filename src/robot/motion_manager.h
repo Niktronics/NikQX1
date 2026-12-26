@@ -51,6 +51,7 @@ class MotionManager {
         ServoManager& sm;
 
         MOVE walkingDirection = MOVE::NONE;
+        bool fastWalking = false;
         bool initialized = false;
 
         void toLegReference(LEG leg, float& x, float& y);

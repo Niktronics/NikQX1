@@ -32,7 +32,7 @@ void MotionManager::performWalkingLoop2() {
 
     constexpr int speed = 3400;
     constexpr int acc = 0;
-    constexpr uint32_t phaseTime = 140;
+    const float phaseTime = fastWalking ? 90 : 140;
 
     constexpr Point front[] = {
         {-7.533f, 3.713f,  0.017f},
@@ -48,21 +48,25 @@ void MotionManager::performWalkingLoop2() {
         {-8.006f, 4.393f,  0.383f}
     };
 
-    static uint32_t start = 0;
+    static uint32_t lastTime = 0;
+    static float progress = 0;
 
     if (walkingDirection != currentMove) {
         walkingDirection = currentMove;
         moveAllLegs(standing, 1100, acc, true);
         delay(10);
         while (isMoving()) { delay(10); }
-        start = millis();
+        lastTime = millis();
+        progress = 0;
     }
 
     const bool forward = currentMove == MOVE::WALKING_F;
-    const uint32_t time = millis() - start;
-    const int phase = time / phaseTime;
-    const float t = float(time % phaseTime) / phaseTime;
-    const float blend = min(float(time) / (4 * phaseTime), 1.0f);
+    const uint32_t time = millis();
+    progress += (time - lastTime) / phaseTime;
+    lastTime = time;
+    const int phase = progress;
+    const float t = progress - phase;
+    const float blend = min(progress / 4, 1.0f);
 
     auto curve = [&](float a, float b, float c, float d, float rest) {
         const float pos = b + 0.5f * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
