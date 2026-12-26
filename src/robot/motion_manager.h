@@ -64,5 +64,6 @@ class MotionManager {
         void performWalkingLoop();
         void performWalkingLoop2();
         void performRotationLoop();
+        void performRotationLoop2();
 
 };

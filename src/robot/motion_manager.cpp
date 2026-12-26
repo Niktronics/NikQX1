@@ -182,6 +182,7 @@ void MotionManager::perform(MOVE move, int speed, int acc) {
     if (move == MOVE::NO_COMMAND) return;
     initialized = true;
     if (move != walkingDirection) walkingDirection = MOVE::NONE;
+    const bool wasWalking = currentMove != MOVE::NONE; // solo camminata e rotazione restano attive
     currentMove = move;
     switch (move) {
         case MOVE::WAVE: performWave(speed, acc); break;
@@ -195,7 +196,8 @@ void MotionManager::perform(MOVE move, int speed, int acc) {
         case MOVE::WALKING_B:
         case MOVE::ROTATION_CW:
         case MOVE::ROTATION_ACW: return;
-        case MOVE::NONE: forceStop(); return;
+        case MOVE::NONE: if (wasWalking) performStanding(speed, acc); break;
+        case MOVE::FORCE_STOP: forceStop(); return;
         default: LOG("Move inesistente"); break;
     }
     currentMove = MOVE::NONE;
@@ -214,5 +216,5 @@ void MotionManager::loop() {
     }
 
     performWalkingLoop2();
-    performRotationLoop();
+    performRotationLoop2();
 }
