@@ -47,6 +47,7 @@ void loop() {
 
     displayManager.loop();
     uint8_t command = displayManager.getCommand();
+    if (command != static_cast<uint8_t>(MOVE::NO_COMMAND)) lastActivityTime = millis();
     espNowManager.sendCommand(command);
 
     Serial.println("x: " + String(joystick.getX()) + " y: " + String(joystick.getY()) + " pressed: " + String(joystick.isPressed()) + " longPressed: " + String(joystick.isLongPressed()) + " doubleClicked: " + String(joystick.isDoubleClicked()));

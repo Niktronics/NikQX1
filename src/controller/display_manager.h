@@ -1,37 +1,35 @@
 #pragma once
 
-#include <C:\Users\user\Documents\PlatformIO\Projects\NikQX1\.pio\libdeps\controller\TFT_eSPI\TFT_eSPI.h>
+#include "graphics.h"
 #include "joystick.h"
 #include <shared/commands.h>
 
 class DisplayManager {
     public:
-        DisplayManager(Joystick& js) : joystick(js) {};
+        DisplayManager(Joystick& js) : joystick(js) {}
         void init();
         void loop();
-		uint8_t getCommand();
+        uint8_t getCommand();
+
     private:
-        Joystick& joystick;
-        TFT_eSPI tft;
-        TFT_eSprite sprite = TFT_eSprite(&tft);
-        
         enum class SCREEN {
-            NONE, STARTING, PERFORMANCE_SELECTION, FACE
+            STARTING, FACE, MENU
         };
 
-		enum class FACE {
-			STARRED, PURRING, TIRED, STRONG_MUSCLES
-		};
+        Joystick& joystick;
+        Graphics graphics;
 
-		SCREEN currentScreen = SCREEN::NONE;
-		MOVE pendingCommand = MOVE::NO_COMMAND;
-		bool menuOpenedByLongPress = false;
-		bool previousPressed = false;
+        SCREEN currentScreen = SCREEN::STARTING;
+        MOVE pendingCommand = MOVE::NO_COMMAND;
+        MOVE direction = MOVE::NONE;
+        int selected = 0;
+        bool previousPressed = false;
+        bool lyingDown = false;
+        uint32_t lastMenuChange = 0;
+        uint32_t bitmapEnd = 0;
 
-		void drawStartingSprite();
-        void drawPerfSelSprite();
-		void drawFaceSprite(FACE face);
-		void drawEyes();
-		void drawEye(float centerX, float centerY, float height);
-		void drawZzz(uint32_t time);
+        void openMenu();
+        void updateMenu(bool clicked);
+        void updateFace();
+        MOVE nextMove();
 };

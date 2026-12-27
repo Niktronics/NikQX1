@@ -5,9 +5,9 @@ constexpr int JOYSTICK_X_PIN = 33;
 constexpr int JOYSTICK_Y_PIN = 39;
 constexpr int JOYSTICK_BUTTON_PIN = 32;
 
-constexpr uint32_t DEBOUNCE_TIME = 250;
+constexpr uint32_t DEBOUNCE_TIME = 30;
 constexpr uint32_t LONG_DEBOUNCE_TIME = 700;
-constexpr uint32_t DOUBLE_CLICK_GAP = 400;
+constexpr uint32_t DOUBLE_CLICK_GAP = 600;
 
 void Joystick::init() {
     pinMode(JOYSTICK_X_PIN, INPUT);

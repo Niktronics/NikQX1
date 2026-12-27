@@ -118,7 +118,7 @@ void MotionManager::performRotationLoop() {
 void MotionManager::performRotationLoop2() {
     if (currentMove != MOVE::ROTATION_CW && currentMove != MOVE::ROTATION_ACW) return;
 
-    constexpr uint32_t period = 480; // ms per ciclo
+    constexpr uint32_t period = 480;
 
     const float angle = TWO_PI * (millis() % period) / period;
     const float swing = sinf(angle);
