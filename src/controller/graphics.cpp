@@ -32,7 +32,7 @@ bool Graphics::drawStarting() {
     sprite.setTextColor(sprite.alphaBlend(opacity, TFT_WHITE, TFT_BLACK));
     sprite.drawString("N", 29, 40);
     sprite.setTextColor(TFT_WHITE);
-    sprite.drawString("NikQX1", 82 + slide, 29);
+    sprite.drawString("NikQX2", 82 + slide, 29);
 
     sprite.setFreeFont(&FreeSans9pt7b);
     sprite.drawString("Nicolo' D'Agostino", 47, 93 + slide);

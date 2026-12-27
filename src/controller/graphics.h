@@ -1,6 +1,6 @@
 #pragma once
 
-#include <C:\Users\user\Documents\PlatformIO\Projects\NikQX1\.pio\libdeps\controller\TFT_eSPI\TFT_eSPI.h>
+#include <TFT_eSPI.h>
 
 class Graphics {
     public:
