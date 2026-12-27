@@ -51,7 +51,7 @@ void Graphics::drawMenu(const char* name, int selected, int count) {
 
     sprite.setTextDatum(TL_DATUM);
     sprite.setFreeFont(&FreeSansBold9pt7b);
-    sprite.drawString("ANIMAZIONI", 14, 8);
+    sprite.drawString("ANIMATIONS", 14, 8);
     sprite.drawFastHLine(14, 31, SCREEN_WIDTH - 28, TFT_DARKGREEN);
 
     sprite.setTextDatum(MC_DATUM);

@@ -1,1 +1,32 @@
-NikQX2 - WIP 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/title-dark.png">
+    <img src="docs/images/title-light.png" alt="NikQX2, intelligent 8-DOF quadruped robot">
+  </picture>
+</p>
+
+<p align="center"><img src="docs/images/robot.png" alt="NikQX2 robot"></p>
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/images/features-mobile.png">
+    <img src="docs/images/features.png" alt="Movement: walks, runs and turns. Animations: wave, pushups, purring, swimming and octopus. Voice: speaks Italian and follows commands. Vision: stops at obstacles.">
+  </picture>
+</p>
+
+<p align="center"><img src="docs/images/divider.png" alt=""></p>
+
+<h3 align="center">Controller</h3>
+
+<p align="center"><img src="docs/images/controller.png" alt="NikQX2 controller"></p>
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/images/controls-mobile.gif">
+    <img src="docs/images/controls.gif" alt="Joystick: drives the robot over ESP-NOW. Menu: plays the animations. Eyes: follow the joystick. Sleep: falls asleep when idle.">
+  </picture>
+</p>
+
+<p align="center"><img src="docs/images/divider.png" alt=""></p>
+
+<p align="center"><i>Work in progress</i></p>
