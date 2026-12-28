@@ -53,6 +53,8 @@ class MotionManager {
         MOVE walkingDirection = MOVE::NONE;
         bool fastWalking = false;
         bool initialized = false;
+        uint8_t animationStep = 0;
+        uint32_t lastAnimationStep = 0;
 
         void toLegReference(LEG leg, float& x, float& y);
         void performStanding(int speed, int acc);
@@ -62,6 +64,7 @@ class MotionManager {
         void performPurring(int speed, int acc);
         void performSwimming(int speed, int acc);
         void performPushups(int speed, int acc);
+        void updateAnimation();
         void performWalkingLoop();
         void performWalkingLoop2();
         void performRotationLoop();

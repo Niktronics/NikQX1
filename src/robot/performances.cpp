@@ -140,3 +140,31 @@ void MotionManager::performPushups(int speed, int acc) {
     delay(10);
     while (isMoving()) { delay(10); }
 }
+
+void MotionManager::updateAnimation() {
+    const bool dance = currentMove == MOVE::HAPPY_DANCE;
+    const uint32_t interval = animationStep == 0 ? 900 : dance ? 380 : 850;
+    const uint32_t now = millis();
+    if (now - lastAnimationStep < interval) return;
+    lastAnimationStep = now;
+
+    if (dance) {
+        constexpr Point lifted = {-6.49f, 4.99f, -0.07f};
+        constexpr LEG order[] = {LEG::FR, LEG::RL, LEG::FL, LEG::RR};
+        if (animationStep == 8) {
+            currentMove = MOVE::NONE;
+            return;
+        }
+        moveLeg(order[animationStep / 2], animationStep % 2 ? standing : lifted, 560, 65, true);
+    } else {
+        constexpr Point extended = {-7.56f, 5.82f, 0.63f};
+        switch (animationStep) {
+            case 0: moveLegs(extended, standing, extended, standing, 480, 60, true); break;
+            case 1: moveAllLegs(standing, 480, 60, true); break;
+            case 2: moveLegs(standing, extended, standing, extended, 480, 60, true); break;
+            case 3: moveAllLegs(standing, 480, 60, true); break;
+            default: currentMove = MOVE::NONE; return;
+        }
+    }
+    animationStep++;
+}

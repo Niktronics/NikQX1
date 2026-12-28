@@ -17,6 +17,8 @@ enum class MOVE : uint8_t {
     CLIMBING_F = 12,
     WALKING_F_FAST = 13,
     WALKING_B_FAST = 14,
+    HAPPY_DANCE = 15,
+    CURIOUS_TILT = 16,
     FORCE_STOP = 99,
     NO_COMMAND = 255
 };

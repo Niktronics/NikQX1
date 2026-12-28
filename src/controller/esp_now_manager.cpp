@@ -35,7 +35,7 @@ bool EspNowManager::init() {
 void EspNowManager::sendCommand(uint8_t command) {
     const MOVE move = static_cast<MOVE>(command);
     if (!initialized || move == MOVE::NO_COMMAND) return;
-    if (move >= MOVE::WALKING_F && millis() - lastMessageTime < SEND_INTERVAL) return;
+    if (move >= MOVE::WALKING_F && move <= MOVE::WALKING_B_FAST && millis() - lastMessageTime < SEND_INTERVAL) return;
     esp_now_send(peerAddress, &command, sizeof(command));
     lastMessageTime = millis();
 }

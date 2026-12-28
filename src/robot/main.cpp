@@ -18,7 +18,7 @@ void handleReceivedMove();
 bool initEspNowReceiver();
 
 bool isValidCommand(int cmd) {
-    return (cmd >= 0 && cmd <= 11) || cmd == 13 || cmd == 14 || cmd == static_cast<int>(MOVE::FORCE_STOP);
+    return (cmd >= 0 && cmd <= 11) || (cmd >= 13 && cmd <= 16) || cmd == static_cast<int>(MOVE::FORCE_STOP);
 }
 
 volatile uint8_t receivedMove = 0;
@@ -72,7 +72,7 @@ void handleSerialCommand() {
                     motionManager.perform(static_cast<MOVE>(cmd));
                     LOGF("Comando eseguito: %d \n", cmd);
                 } else {
-                    LOGF("Comando non valido: %s (usare 0-11, 13, 14 o 99) \n", buffer);
+                    LOGF("Comando non valido: %s (usare 0-11, 13-16 o 99) \n", buffer);
                 }
             }
 

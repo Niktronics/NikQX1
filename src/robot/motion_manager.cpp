@@ -194,6 +194,12 @@ void MotionManager::perform(MOVE move, int speed, int acc) {
         case MOVE::PURRING: performPurring(speed, acc); break;
         case MOVE::SWIMMING: performSwimming(speed, acc); break;
         case MOVE::PUSHUPS: performPushups(speed, acc); break;
+        case MOVE::HAPPY_DANCE:
+        case MOVE::CURIOUS_TILT:
+            moveAllLegs(standing, 800, 70, true);
+            animationStep = 0;
+            lastAnimationStep = millis();
+            return;
         case MOVE::WALKING_F:
         case MOVE::WALKING_B:
         case MOVE::ROTATION_CW:
@@ -217,6 +223,10 @@ void MotionManager::loop() {
         initialized = true;
     }
 
+    if (currentMove == MOVE::HAPPY_DANCE || currentMove == MOVE::CURIOUS_TILT) {
+        updateAnimation();
+        return;
+    }
     performWalkingLoop2();
     performRotationLoop2();
 }

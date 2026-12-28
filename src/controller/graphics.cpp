@@ -42,31 +42,55 @@ bool Graphics::drawStarting() {
     return true;
 }
 
-void Graphics::drawMenu(const char* name, int selected, int count) {
-    const uint16_t previousColor = selected > 0 ? TFT_GREEN : TFT_DARKGREY;
-    const uint16_t nextColor = selected < count - 1 ? TFT_GREEN : TFT_DARKGREY;
+void Graphics::drawMenu(const char* oldName, const char* name, int from, int selected,
+                        int count, float progress) {
+    const int center = SCREEN_WIDTH / 2;
+    const int direction = selected - from;
+    const int travel = 160;
+    const int offset = lroundf(travel * progress);
+    const uint16_t grey = 0x39E8;
 
     sprite.fillSprite(TFT_BLACK);
-    sprite.setTextColor(TFT_WHITE);
-
     sprite.setTextDatum(TL_DATUM);
     sprite.setFreeFont(&FreeSansBold9pt7b);
-    sprite.drawString("ANIMATIONS", 14, 8);
-    sprite.drawFastHLine(14, 31, SCREEN_WIDTH - 28, TFT_DARKGREEN);
+    sprite.setTextColor(TFT_WHITE);
+    sprite.drawString("ANIMATIONS", 14, 9);
+    sprite.drawFastHLine(14, 32, SCREEN_WIDTH - 28, grey);
+
+    char counter[16];
+    snprintf(counter, sizeof(counter), "%02d / %02d", selected + 1, count);
+    sprite.setTextColor(0xCE79);
+    sprite.drawString(counter, 171, 9);
 
     sprite.setTextDatum(MC_DATUM);
     sprite.setFreeFont(&FreeSansBold12pt7b);
-    sprite.drawString(name, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2);
+    drawMenuLabel(oldName, center - direction * offset, 1 - progress);
+    drawMenuLabel(name, center + direction * (travel - offset), progress);
 
-    sprite.drawRoundRect(8, 56, 11, 23, 4, previousColor);
-    sprite.fillTriangle(11, 67, 16, 62, 16, 72, previousColor);
-    sprite.drawRoundRect(221, 56, 11, 23, 4, nextColor);
-    sprite.fillTriangle(229, 67, 224, 62, 224, 72, nextColor);
+    sprite.fillRect(0, 45, 34, 50, TFT_BLACK);
+    sprite.fillRect(SCREEN_WIDTH - 34, 45, 34, 50, TFT_BLACK);
+    const uint16_t left = selected > 0 ? TFT_WHITE : grey;
+    const uint16_t right = selected < count - 1 ? TFT_WHITE : grey;
+    sprite.drawWideLine(20, 63, 13, 71, 3, left, TFT_BLACK);
+    sprite.drawWideLine(13, 71, 20, 79, 3, left, TFT_BLACK);
+    sprite.drawWideLine(219, 63, 226, 71, 3, right, TFT_BLACK);
+    sprite.drawWideLine(226, 71, 219, 79, 3, right, TFT_BLACK);
 
+    const int gap = 18;
+    const int first = center - (count - 1) * gap / 2;
     for (int i = 0; i < count; i++) {
-        sprite.fillRoundRect(70 + i * 17, 116, 13, 4, 2, i == selected ? TFT_GREEN : TFT_DARKGREY);
+        sprite.fillRoundRect(first + i * gap - 5, 113, 10, 4, 2, 0x630C);
     }
+    const int marker = first + from * gap + lroundf(direction * gap * progress);
+    sprite.fillRoundRect(marker - 8, 112, 16, 6, 3, TFT_RED);
     sprite.pushSprite(0, 0);
+}
+
+void Graphics::drawMenuLabel(const char* text, int x, float opacity) {
+    if (opacity <= 0) return;
+    const int alpha = lroundf(255 * opacity);
+    sprite.setTextColor(alpha == 255 ? TFT_WHITE : sprite.alphaBlend(alpha, TFT_WHITE, TFT_BLACK));
+    sprite.drawString(text, x, 70);
 }
 
 void Graphics::drawBitmap(const unsigned char* bitmap) {

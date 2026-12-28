@@ -4,7 +4,9 @@
 #include "images/starred_face_bitmap.h"
 #include "images/strong_muscles_bitmap.h"
 
-constexpr uint32_t MENU_CHANGE_INTERVAL = 200;
+constexpr uint32_t MENU_CHANGE_INTERVAL = 360;
+constexpr uint32_t MENU_SLIDE_TIME = 200;
+constexpr uint32_t MENU_FRAME_TIME = 16;
 constexpr uint32_t BITMAP_TIME = 4000;
 
 constexpr int JOYSTICK_MAX = 4095;
@@ -19,12 +21,14 @@ constexpr struct {
     const unsigned char* bitmap;
 } PERFORMANCES[] = {
     {"Standing", MOVE::STANDING, nullptr},
-    {"Lie Down", MOVE::LIE_DOWN, nullptr},
-    {"Wave", MOVE::WAVE, BITMAP_STARRED_FACE},
+    {"Sleeping", MOVE::LIE_DOWN, nullptr},
+    {"Waving", MOVE::WAVE, BITMAP_STARRED_FACE},
     {"Octopus", MOVE::OCTOPUS, nullptr},
     {"Purring", MOVE::PURRING, BITMAP_PURRING_FACE},
     {"Swimming", MOVE::SWIMMING, nullptr},
-    {"Pushups", MOVE::PUSHUPS, BITMAP_STRONG_MUSCLES}
+    {"Pushups", MOVE::PUSHUPS, BITMAP_STRONG_MUSCLES},
+    {"Happy Dance", MOVE::HAPPY_DANCE, nullptr},
+    {"Curious Tilt", MOVE::CURIOUS_TILT, nullptr}
 };
 
 constexpr int PERFORMANCES_COUNT = sizeof(PERFORMANCES) / sizeof(PERFORMANCES[0]);
@@ -40,28 +44,50 @@ void DisplayManager::loop() {
 
     if (currentScreen == SCREEN::STARTING && !graphics.drawStarting()) currentScreen = SCREEN::FACE;
     if (currentScreen == SCREEN::FACE && joystick.isLongPressed()) openMenu();
-    if (currentScreen == SCREEN::MENU) updateMenu(clicked);
+    if (currentScreen == SCREEN::MENU) {
+        if (clicked) confirmMenu();
+        else updateMenu();
+    }
     if (currentScreen == SCREEN::FACE) updateFace();
 }
 
 void DisplayManager::openMenu() {
     currentScreen = SCREEN::MENU;
-    graphics.drawMenu(PERFORMANCES[selected].name, selected, PERFORMANCES_COUNT);
+    previousSelection = selected;
+    drawMenu(1.0f);
 }
 
-void DisplayManager::updateMenu(bool clicked) {
+void DisplayManager::drawMenu(float progress) {
+    graphics.drawMenu(PERFORMANCES[previousSelection].name, PERFORMANCES[selected].name,
+                      previousSelection, selected, PERFORMANCES_COUNT, progress);
+}
+
+void DisplayManager::updateMenu() {
+    const uint32_t now = millis();
     const int y = joystick.getY() - JOYSTICK_Y_CENTER;
-    const int step = y < -JOYSTICK_MENU_ZONE ? -1 : y > JOYSTICK_MENU_ZONE ? 1 : 0;
+    int step = 0;
+    if (abs(y) > JOYSTICK_MENU_ZONE) step = y > 0 ? 1 : -1;
     const int next = constrain(selected + step, 0, PERFORMANCES_COUNT - 1);
 
-    if (next != selected && millis() - lastMenuChange >= MENU_CHANGE_INTERVAL) {
+    if (next != selected && now - lastMenuChange >= MENU_CHANGE_INTERVAL) {
+        previousSelection = selected;
         selected = next;
-        lastMenuChange = millis();
-        openMenu();
+        lastMenuChange = now;
+        lastMenuFrame = now;
+        drawMenu(0.0f);
+        return;
     }
 
-    if (!clicked) return;
+    if (previousSelection == selected) return;
+    const float t = min(float(now - lastMenuChange) / MENU_SLIDE_TIME, 1.0f);
+    if (t < 1 && now - lastMenuFrame < MENU_FRAME_TIME) return;
 
+    lastMenuFrame = now;
+    drawMenu(t * t * (3 - 2 * t));
+    if (t == 1) previousSelection = selected;
+}
+
+void DisplayManager::confirmMenu() {
     const auto& performance = PERFORMANCES[selected];
     pendingCommand = performance.command;
     lyingDown = pendingCommand == MOVE::LIE_DOWN;

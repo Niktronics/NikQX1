@@ -27,8 +27,8 @@
 
 <p align="center">
   <picture>
-    <source media="(max-width: 600px)" srcset="docs/images/nikqxc2-controls-mobile-daef65ab.gif">
-    <img src="docs/images/nikqxc2-controls-f4153346.gif" alt="Joystick: drives the robot over ESP-NOW. Menu: plays the animations. Eyes: follow the joystick. Sleep: falls asleep when idle.">
+    <source media="(max-width: 600px)" srcset="docs/images/nikqxc2-controls-mobile-e7b8c83a.gif">
+    <img src="docs/images/nikqxc2-controls-032686c3.gif" alt="Joystick: drives the robot over ESP-NOW. Menu: nine actions, including Sleeping, Waving, Happy Dance and Curious Tilt. Eyes: follow the joystick. Sleep: falls asleep when idle.">
   </picture>
 </p>
 
