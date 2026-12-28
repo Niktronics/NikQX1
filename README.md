@@ -16,9 +16,14 @@
 
 <p align="center"><img src="docs/images/divider.png" alt=""></p>
 
-<h3 align="center">Controller</h3>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/controller-title-dark.png">
+    <img src="docs/images/controller-title-light.png" alt="NikQXC2, wireless controller for NikQX2">
+  </picture>
+</p>
 
-<p align="center"><img src="docs/images/controller.png" alt="NikQX2 controller"></p>
+<p align="center"><img src="docs/images/controller.png" alt="NikQXC2 controller"></p>
 
 <p align="center">
   <picture>
