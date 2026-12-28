@@ -21,13 +21,13 @@ void ServoManager::init() {
         String servoName = String(toName(servos[i]));
 
         while (Serial.read() != 'q') {
-            LOG("[Q] per impostare il middle point di " + servoName);
+            Serial.println("[Q] per impostare il middle point di " + servoName);
             delay(50);
         }
 
         st.CalibrationOfs(id);
 
-        LOG("Sposta il servo " + servoName + " ai suoi limiti. [Q] per uscire.");
+        Serial.println("Sposta il servo " + servoName + " ai suoi limiti. [Q] per uscire.");
 
         int min = st.ReadPos(id);
         int max = min;
@@ -39,7 +39,7 @@ void ServoManager::init() {
             if (pos<min) min=pos;
             if (pos>max) max=pos;
 
-            LOG("Pos: " + String(pos) + " Min: " + String(min) + " Max: " + String(max));
+            Serial.printf("Pos: %d Min: %d Max: %d\n", pos, min, max);
             delay(50);
 
         }

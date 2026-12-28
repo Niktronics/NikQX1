@@ -22,3 +22,7 @@ enum class MOVE : uint8_t {
     FORCE_STOP = 99,
     NO_COMMAND = 255
 };
+
+inline bool isValidCommand(int cmd) {
+    return (cmd >= 0 && cmd <= 11) || (cmd >= 13 && cmd <= 16) || cmd == static_cast<int>(MOVE::FORCE_STOP);
+}

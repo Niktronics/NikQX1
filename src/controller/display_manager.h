@@ -26,6 +26,7 @@ class DisplayManager {
         int previousSelection = 0;
         bool previousPressed = false;
         bool lyingDown = false;
+        bool waitForCenter = false;
         uint32_t lastMenuChange = 0;
         uint32_t lastMenuFrame = 0;
         uint32_t bitmapEnd = 0;

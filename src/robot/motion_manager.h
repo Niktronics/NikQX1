@@ -55,8 +55,13 @@ class MotionManager {
         bool initialized = false;
         uint8_t animationStep = 0;
         uint32_t lastAnimationStep = 0;
+        bool animationMoving = false;
+        int animationSpeed = 0;
+        int animationAcc = 0;
 
         void toLegReference(LEG leg, float& x, float& y);
+        bool waitForMove();
+        bool waitForMove(LEG leg);
         void performStanding(int speed, int acc);
         void performLieDown(int speed, int acc);
         void performWave(int speed, int acc);
@@ -64,7 +69,8 @@ class MotionManager {
         void performPurring(int speed, int acc);
         void performSwimming(int speed, int acc);
         void performPushups(int speed, int acc);
-        void updateAnimation();
+        void performHappyDance();
+        void performCuriousTilt();
         void performWalkingLoop();
         void performWalkingLoop2();
         void performRotationLoop();

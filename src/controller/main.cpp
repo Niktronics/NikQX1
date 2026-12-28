@@ -2,15 +2,18 @@
 #include <esp_sleep.h>
 #include "joystick.h"
 #include "display_manager.h"
-#include "esp_now_manager.h"
+#include <shared/esp_now_manager.h>
+#include <shared/logger.h>
 
 constexpr gpio_num_t JOYSTICK_BUTTON_GPIO = GPIO_NUM_32;
 constexpr uint32_t INACTIVITY_TIMEOUT = 120000;
 constexpr int JOYSTICK_ACTIVITY_THRESHOLD = 90;
+constexpr uint32_t DEBUG_INTERVAL = 200;
 
 Joystick joystick;
 DisplayManager displayManager(joystick);
 EspNowManager espNowManager;
+RobotStatus robotStatus;
 
 void enterDeepSleep();
 bool hasJoystickActivity(int x, int y, int previousX, int previousY, bool pressed, bool previousPressed);
@@ -19,7 +22,7 @@ void setup() {
     Serial.begin(115200);
     joystick.init();
     displayManager.init();
-    espNowManager.init();
+    if (!espNowManager.init()) LOG("Errore inizializzazione ESP-NOW");
 }
 
 void loop() {
@@ -28,6 +31,7 @@ void loop() {
     static int previousY = 0;
     static bool previousPressed = false;
     static uint32_t lastActivityTime = millis();
+    static uint32_t lastDebugTime = 0;
 
     joystick.loop();
 
@@ -50,7 +54,15 @@ void loop() {
     if (command != static_cast<uint8_t>(MOVE::NO_COMMAND)) lastActivityTime = millis();
     espNowManager.sendCommand(command);
 
-    Serial.println("x: " + String(joystick.getX()) + " y: " + String(joystick.getY()) + " pressed: " + String(joystick.isPressed()) + " longPressed: " + String(joystick.isLongPressed()) + " doubleClicked: " + String(joystick.isDoubleClicked()));
+    if (espNowManager.readStatus(robotStatus)) {
+        LOGF("[ESP-NOW] Comando ricevuto dal robot: %u\n", static_cast<unsigned>(robotStatus.lastCommand));
+    }
+
+    if (millis() - lastDebugTime >= DEBUG_INTERVAL) {
+        lastDebugTime = millis();
+        LOGF("x: %d y: %d pressed: %d longPressed: %d doubleClicked: %d\n",
+                      x, y, pressed, joystick.isLongPressed(), joystick.isDoubleClicked());
+    }
 
     delay(5);
 }

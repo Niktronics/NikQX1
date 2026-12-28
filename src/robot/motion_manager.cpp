@@ -2,32 +2,16 @@
 #include <cmath>
 
 void MotionManager::moveLeg(LEG leg, float x, float y, float z, int speed, int acc, bool useLegReference) {
-
-    int legInt = static_cast<int>(leg);
-    if (legInt >= 4) return;
-    if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) return;
-    bool mirror = legInt % 2 == 0;
-
-    uint8_t idLower = legInt * 2 + 1;
-    uint8_t idUpper = legInt * 2 + 2;
-
-    if (useLegReference) {
-        toLegReference(leg, x, y);
-    }
-
-    short posUpper = 0, posLower = 0;
-
-    if (!InverseKinematics::calcIK(posUpper, posLower, x, y, z, mirror)) {
-        LOG("Attenzione: posizione fuori portata, spostamento al limite possibile");
-    }
-
-    uint8_t ids[2] = { idUpper, idLower };
-    short positions[2] = { posUpper, posLower };
-    sm.moveServos(ids, 2, positions, speed, acc);
+    moveLeg(leg, {x, y, z}, speed, acc, useLegReference);
 }
 
-void MotionManager::moveLeg(LEG leg, Point p, int speed, int acc, bool useLegReference) {
-    if (!p.skip) moveLeg(leg, p.x, p.y, p.z, speed, acc, useLegReference);
+void MotionManager::moveLeg(LEG leg, Point point, int speed, int acc, bool useLegReference) {
+    const int index = static_cast<int>(leg);
+    if (index >= 4 || point.skip) return;
+
+    Point legs[] = {SKIP, SKIP, SKIP, SKIP};
+    legs[index] = point;
+    moveLegs(legs[0], legs[1], legs[2], legs[3], speed, acc, useLegReference);
 }
 
 void MotionManager::moveAllLegs(float x, float y, float z, int speed, int acc, bool useLegReference) {
@@ -90,21 +74,14 @@ void MotionManager::debugFK(LEG leg, bool torque, FRAME frame) {
     sm.setTorque(idUpper, torque);
     sm.setTorque(idLower, torque);
 
-    short posUpper = (short)sm.readPos(idUpper);
-    short posLower = (short)sm.readPos(idLower);
+    short posUpper, posLower;
+    readPos(leg, posUpper, posLower);
 
     float x, y, z;
     InverseKinematics::calcFK(posUpper, posLower, x, y, z, mirror);
 
     const char* frameName = (frame == FRAME::BODY) ? "BODY" : "LEG";
-    if (frame == FRAME::BODY) {
-        switch (leg) {
-            case LEG::FL: x = -x; break;
-            case LEG::RR: y = -y; break;
-            case LEG::RL: x = -x; y = -y; break;
-            case LEG::FR: break;
-        }
-    }
+    if (frame == FRAME::BODY) toLegReference(leg, x, y);
     LOGF("LEG %s [%s] -> x: %.2f, y: %.2f, z: %.2f (posUpper: %d, posLower: %d)\n",
          legNames[legInt], frameName, x, y, z, posUpper, posLower);
 }
@@ -178,42 +155,56 @@ bool MotionManager::isMoving() {
     return false;
 }
 
+bool MotionManager::waitForMove() {
+    for (int leg = 0; leg < 4; leg++) {
+        if (!waitForMove(static_cast<LEG>(leg))) return false;
+    }
+    return true;
+}
+
+bool MotionManager::waitForMove(LEG leg) {
+    return millis() - lastAnimationStep >= 10 && !isMoving(leg);
+}
+
 void MotionManager::perform(MOVE move, int speed, int acc) {
     if (move == MOVE::NO_COMMAND) return;
+    if (!isValidCommand(static_cast<int>(move))) {
+        LOG("Move inesistente");
+        return;
+    }
+    if (move == MOVE::FORCE_STOP) {
+        forceStop();
+        return;
+    }
+
     initialized = true;
     fastWalking = move == MOVE::WALKING_F_FAST || move == MOVE::WALKING_B_FAST;
     if (fastWalking) move = move == MOVE::WALKING_F_FAST ? MOVE::WALKING_F : MOVE::WALKING_B;
+
+    const bool continuous = move == MOVE::WALKING_F || move == MOVE::WALKING_B ||
+                            move == MOVE::ROTATION_CW || move == MOVE::ROTATION_ACW;
+    if (continuous && move == currentMove) return;
     if (move != walkingDirection) walkingDirection = MOVE::NONE;
-    const bool wasWalking = currentMove != MOVE::NONE;
+    if (move == MOVE::NONE && currentMove != MOVE::NONE) move = MOVE::STANDING;
+
     currentMove = move;
-    switch (move) {
-        case MOVE::WAVE: performWave(speed, acc); break;
-        case MOVE::OCTOPUS: performOctopus(speed, acc); break;
-        case MOVE::STANDING: performStanding(speed, acc); break;
-        case MOVE::LIE_DOWN: performLieDown(speed, acc); break;
-        case MOVE::PURRING: performPurring(speed, acc); break;
-        case MOVE::SWIMMING: performSwimming(speed, acc); break;
-        case MOVE::PUSHUPS: performPushups(speed, acc); break;
-        case MOVE::HAPPY_DANCE:
-        case MOVE::CURIOUS_TILT:
-            moveAllLegs(standing, 800, 70, true);
-            animationStep = 0;
-            lastAnimationStep = millis();
-            return;
-        case MOVE::WALKING_F:
-        case MOVE::WALKING_B:
-        case MOVE::ROTATION_CW:
-        case MOVE::ROTATION_ACW: return;
-        case MOVE::NONE: if (wasWalking) performStanding(speed, acc); break;
-        case MOVE::FORCE_STOP: forceStop(); return;
-        default: LOG("Move inesistente"); break;
+    animationSpeed = speed;
+    animationAcc = acc;
+    animationStep = 0;
+    animationMoving = false;
+    lastAnimationStep = millis();
+
+    if (move == MOVE::HAPPY_DANCE || move == MOVE::CURIOUS_TILT) {
+        moveAllLegs(standing, 800, 70, true);
+        animationMoving = true;
     }
-    currentMove = MOVE::NONE;
 }
 
 void MotionManager::forceStop() {
     initialized = true;
     currentMove = walkingDirection = MOVE::NONE;
+    animationMoving = false;
+    animationStep = 0;
     sm.stopAllServos();
 }
 
@@ -222,11 +213,48 @@ void MotionManager::loop() {
         moveAllLegs(standing, 3400, 0, true);
         initialized = true;
     }
-
-    if (currentMove == MOVE::HAPPY_DANCE || currentMove == MOVE::CURIOUS_TILT) {
-        updateAnimation();
+    if (currentMove == MOVE::NONE) return;
+    if (currentMove == MOVE::WALKING_F || currentMove == MOVE::WALKING_B) {
+        performWalkingLoop2();
         return;
     }
-    performWalkingLoop2();
-    performRotationLoop2();
+    if (currentMove == MOVE::ROTATION_CW || currentMove == MOVE::ROTATION_ACW) {
+        performRotationLoop2();
+        return;
+    }
+
+    const uint32_t now = millis();
+    const bool dance = currentMove == MOVE::HAPPY_DANCE;
+    const bool tilt = currentMove == MOVE::CURIOUS_TILT;
+    if (animationMoving) {
+        if ((dance || tilt) && now - lastAnimationStep < 50) return;
+        if (!waitForMove()) return;
+        animationMoving = false;
+        lastAnimationStep = now;
+    }
+
+    uint32_t pause = 0;
+    if (dance || tilt) {
+        if (animationStep == 0) pause = 150;
+        else if (tilt) pause = animationStep % 2 ? 1000 : 150;
+    }
+    if (now - lastAnimationStep < pause) return;
+
+    switch (currentMove) {
+        case MOVE::STANDING: performStanding(animationSpeed, animationAcc); break;
+        case MOVE::LIE_DOWN: performLieDown(animationSpeed, animationAcc); break;
+        case MOVE::WAVE: performWave(animationSpeed, animationAcc); break;
+        case MOVE::OCTOPUS: performOctopus(animationSpeed, animationAcc); break;
+        case MOVE::PURRING: performPurring(animationSpeed, animationAcc); break;
+        case MOVE::SWIMMING: performSwimming(animationSpeed, animationAcc); break;
+        case MOVE::PUSHUPS: performPushups(animationSpeed, animationAcc); break;
+        case MOVE::HAPPY_DANCE: performHappyDance(); break;
+        case MOVE::CURIOUS_TILT: performCuriousTilt(); break;
+        default: currentMove = MOVE::NONE; break;
+    }
+
+    if (currentMove == MOVE::NONE) return;
+    lastAnimationStep = now;
+    animationMoving = true;
+    animationStep++;
 }

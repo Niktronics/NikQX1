@@ -45,7 +45,9 @@ bool Graphics::drawStarting() {
 void Graphics::drawMenu(const char* oldName, const char* name, int from, int selected,
                         int count, float progress) {
     const int center = SCREEN_WIDTH / 2;
-    const int direction = selected - from;
+    int direction = selected - from;
+    if (direction > 1) direction = -1;
+    else if (direction < -1) direction = 1;
     const int travel = 160;
     const int offset = lroundf(travel * progress);
     const uint16_t grey = 0x39E8;
@@ -69,19 +71,19 @@ void Graphics::drawMenu(const char* oldName, const char* name, int from, int sel
 
     sprite.fillRect(0, 45, 34, 50, TFT_BLACK);
     sprite.fillRect(SCREEN_WIDTH - 34, 45, 34, 50, TFT_BLACK);
-    const uint16_t left = selected > 0 ? TFT_WHITE : grey;
-    const uint16_t right = selected < count - 1 ? TFT_WHITE : grey;
-    sprite.drawWideLine(20, 63, 13, 71, 3, left, TFT_BLACK);
-    sprite.drawWideLine(13, 71, 20, 79, 3, left, TFT_BLACK);
-    sprite.drawWideLine(219, 63, 226, 71, 3, right, TFT_BLACK);
-    sprite.drawWideLine(226, 71, 219, 79, 3, right, TFT_BLACK);
+    sprite.drawWideLine(20, 63, 13, 71, 3, TFT_WHITE, TFT_BLACK);
+    sprite.drawWideLine(13, 71, 20, 79, 3, TFT_WHITE, TFT_BLACK);
+    sprite.drawWideLine(219, 63, 226, 71, 3, TFT_WHITE, TFT_BLACK);
+    sprite.drawWideLine(226, 71, 219, 79, 3, TFT_WHITE, TFT_BLACK);
 
     const int gap = 18;
     const int first = center - (count - 1) * gap / 2;
     for (int i = 0; i < count; i++) {
         sprite.fillRoundRect(first + i * gap - 5, 113, 10, 4, 2, 0x630C);
     }
-    const int marker = first + from * gap + lroundf(direction * gap * progress);
+    int marker = first + from * gap + lroundf(direction * gap * progress);
+    if (marker > first + (count - 1) * gap + gap / 2) marker -= count * gap;
+    else if (marker < first - gap / 2) marker += count * gap;
     sprite.fillRoundRect(marker - 8, 112, 16, 6, 3, TFT_RED);
     sprite.pushSprite(0, 0);
 }

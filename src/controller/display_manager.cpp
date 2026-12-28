@@ -4,8 +4,8 @@
 #include "images/starred_face_bitmap.h"
 #include "images/strong_muscles_bitmap.h"
 
-constexpr uint32_t MENU_CHANGE_INTERVAL = 360;
-constexpr uint32_t MENU_SLIDE_TIME = 200;
+constexpr uint32_t MENU_CHANGE_INTERVAL = 270;
+constexpr uint32_t MENU_SLIDE_TIME = 150;
 constexpr uint32_t MENU_FRAME_TIME = 16;
 constexpr uint32_t BITMAP_TIME = 4000;
 
@@ -67,7 +67,7 @@ void DisplayManager::updateMenu() {
     const int y = joystick.getY() - JOYSTICK_Y_CENTER;
     int step = 0;
     if (abs(y) > JOYSTICK_MENU_ZONE) step = y > 0 ? 1 : -1;
-    const int next = constrain(selected + step, 0, PERFORMANCES_COUNT - 1);
+    const int next = (selected + step + PERFORMANCES_COUNT) % PERFORMANCES_COUNT;
 
     if (next != selected && now - lastMenuChange >= MENU_CHANGE_INTERVAL) {
         previousSelection = selected;
@@ -92,6 +92,7 @@ void DisplayManager::confirmMenu() {
     pendingCommand = performance.command;
     lyingDown = pendingCommand == MOVE::LIE_DOWN;
     currentScreen = SCREEN::FACE;
+    waitForCenter = true;
     bitmapEnd = 0;
     if (performance.bitmap) {
         graphics.drawBitmap(performance.bitmap);
@@ -117,7 +118,7 @@ uint8_t DisplayManager::getCommand() {
 }
 
 MOVE DisplayManager::nextMove() {
-        if (pendingCommand != MOVE::NO_COMMAND) {
+    if (pendingCommand != MOVE::NO_COMMAND) {
         const MOVE move = pendingCommand;
         pendingCommand = MOVE::NO_COMMAND;
         direction = MOVE::NONE;
@@ -127,6 +128,11 @@ MOVE DisplayManager::nextMove() {
     const int x = joystick.getX() - JOYSTICK_X_CENTER;
     const int y = joystick.getY() - JOYSTICK_Y_CENTER;
     const bool centered = abs(x) < JOYSTICK_DEAD_ZONE && abs(y) < JOYSTICK_DEAD_ZONE;
+
+    if (waitForCenter) {
+        if (!centered) return MOVE::NO_COMMAND;
+        waitForCenter = false;
+    }
 
     if (centered || currentScreen != SCREEN::FACE) {
         if (direction == MOVE::NONE) return MOVE::NO_COMMAND;
@@ -140,7 +146,7 @@ MOVE DisplayManager::nextMove() {
     }
 
     const bool fast = joystick.getX() == 0 || joystick.getX() == JOYSTICK_MAX;
-    if (fast && direction == MOVE::WALKING_F) return MOVE::WALKING_F_FAST;
-    if (fast && direction == MOVE::WALKING_B) return MOVE::WALKING_B_FAST;
+    // if (fast && direction == MOVE::WALKING_F) return MOVE::WALKING_F_FAST;
+    // if (fast && direction == MOVE::WALKING_B) return MOVE::WALKING_B_FAST;
     return direction;
 }

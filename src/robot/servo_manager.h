@@ -2,7 +2,7 @@
 
 #include <SMS_STS.h>
 #include <Preferences.h>
-#include <logger.h>
+#include <shared/logger.h>
 
 #define MAX_SERVOS 8
 

@@ -54,10 +54,15 @@ void MotionManager::performWalkingLoop2() {
     if (walkingDirection != currentMove) {
         walkingDirection = currentMove;
         moveAllLegs(standing, 1100, acc, true);
-        delay(10);
-        while (isMoving()) { delay(10); }
-        lastTime = millis();
+        lastAnimationStep = millis();
+        animationMoving = true;
         progress = 0;
+        return;
+    }
+    if (animationMoving) {
+        if (!waitForMove()) return;
+        animationMoving = false;
+        lastTime = millis();
     }
 
     const bool forward = currentMove == MOVE::WALKING_F;
