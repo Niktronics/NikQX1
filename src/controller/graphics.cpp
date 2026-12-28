@@ -42,8 +42,7 @@ bool Graphics::drawStarting() {
     return true;
 }
 
-void Graphics::drawMenu(const char* oldName, const char* name, int from, int selected,
-                        int count, float progress) {
+void Graphics::drawMenu(const char* oldName, const char* name, int from, int selected, int count, float progress) {
     const int center = SCREEN_WIDTH / 2;
     int direction = selected - from;
     if (direction > 1) direction = -1;

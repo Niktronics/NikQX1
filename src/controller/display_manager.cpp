@@ -59,7 +59,7 @@ void DisplayManager::openMenu() {
 
 void DisplayManager::drawMenu(float progress) {
     graphics.drawMenu(PERFORMANCES[previousSelection].name, PERFORMANCES[selected].name,
-                      previousSelection, selected, PERFORMANCES_COUNT, progress);
+                previousSelection, selected, PERFORMANCES_COUNT, progress);
 }
 
 void DisplayManager::updateMenu() {
