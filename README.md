@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/title-dark.png">
-    <img src="docs/images/title-light.png" alt="NikQX2, intelligent 8-DOF quadruped robot">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/nikqx2-heading-dark.png">
+    <img src="docs/images/nikqx2-heading-light.png" alt="NikQX2, intelligent 8-DOF quadruped robot">
   </picture>
 </p>
 
@@ -18,8 +18,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/controller-title-dark.png">
-    <img src="docs/images/controller-title-light.png" alt="NikQXC2, wireless controller for NikQX2">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/nikqxc2-heading-dark.png">
+    <img src="docs/images/nikqxc2-heading-light.png" alt="NikQXC2, wireless controller for NikQX2">
   </picture>
 </p>
 
